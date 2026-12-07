@@ -19,7 +19,7 @@ FALLBACK_COLAB_060 = {
 TOOLS = [
     {
         "id": "tmp-studio-colab",
-        "name": "TMP Studio Colab",
+        "name": "Tool Thuyết Minh TMP",
         "tagline": "Thuyết minh tiếng Việt cho video",
         "description": (
             "Tải video nền tảng Trung Quốc, tự làm phụ đề, dịch, "
