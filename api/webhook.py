@@ -1,4 +1,4 @@
-# Bot Telegram chi de tai tool cua TMP Studio — chay tren Vercel (Python serverless).
+# Bot Telegram chi de tai cac tool mien phi — chay tren Vercel (Python serverless).
 #
 # Telegram gui moi tin nhan den day bang HTTPS POST, ham xu ly xong tra ve
 # 200 ngay. Bot KHONG cap key ban quyen, KHONG luu du lieu nguoi dung.
@@ -127,7 +127,7 @@ def edit(chat_id: int, message_id: int, text: str, reply_markup: dict | None = N
 
 
 HELP_TEXT = (
-    "Bot này chỉ để tải các tool của TMP Studio.\n\n"
+    "Bot này chỉ để tải các tool miễn phí.\n\n"
     "Gõ /start để xem danh sách tool, bấm nút tải để lấy bản mới nhất.\n\n"
     "Bot không cấp key bản quyền. Muốn lấy key kích hoạt TMP Studio Colab, "
     "bạn nhắn bot @key_TMPColab_bot."
@@ -139,6 +139,7 @@ def tool_keyboard(tool: dict, dl: dict) -> dict:
         [{"text": "⬇️ Bản cài đặt (.exe)", "url": dl["exe_url"]}],
         [{"text": "⬇️ Bản .zip", "url": dl["zip_url"]}],
         [{"text": "📖 Hướng dẫn", "url": tool["guide_url"]}],
+        [{"text": "⬅️ Danh sách tool", "callback_data": "list"}],
     ]}
 
 
@@ -155,15 +156,24 @@ def send_tool(chat_id: int, tool: dict) -> None:
     send(chat_id, tool_text(tool, dl), tool_keyboard(tool, dl))
 
 
-def send_tool_list(chat_id: int) -> None:
-    if len(TOOLS) == 1:
-        send_tool(chat_id, TOOLS[0])
-        return
-    keyboard = {"inline_keyboard": [
+LIST_TEXT = "Chọn tool để tải:"
+
+
+def tool_list_keyboard() -> dict:
+    return {"inline_keyboard": [
         [{"text": tool["name"], "callback_data": f"tool:{tool['id']}"}]
         for tool in TOOLS
     ]}
-    send(chat_id, "Chọn tool để tải:", keyboard)
+
+
+def send_tool_list(chat_id: int) -> None:
+    # Luon hien danh sach truoc, ke ca khi moi chi co 1 tool — bam vao
+    # tool moi thay the chi tiet (nut Bam cai dat / Ban .zip / Huong dan).
+    send(chat_id, LIST_TEXT, tool_list_keyboard())
+
+
+def edit_tool_list(chat_id: int, message_id: int) -> None:
+    edit(chat_id, message_id, LIST_TEXT, tool_list_keyboard())
 
 
 def handle_callback(query: dict) -> None:
@@ -174,13 +184,20 @@ def handle_callback(query: dict) -> None:
     chat_id = chat.get("id")
     message_id = msg.get("message_id")
     data = query.get("data") or ""
-    tool = next((t for t in TOOLS if data == f"tool:{t['id']}"), None)
-    if tool and chat_id and message_id:
-        dl = tool_downloads(tool)
-        try:
-            edit(chat_id, message_id, tool_text(tool, dl), tool_keyboard(tool, dl))
-        except Exception as exc:  # noqa: BLE001 - vd tin nhan khong doi, van tra loi callback
-            log(f"Cảnh báo: không sửa được tin nhắn tool {tool['id']}: {exc}")
+    if data == "list":
+        if chat_id and message_id:
+            try:
+                edit_tool_list(chat_id, message_id)
+            except Exception as exc:  # noqa: BLE001
+                log(f"Cảnh báo: không về được danh sách tool: {exc}")
+    else:
+        tool = next((t for t in TOOLS if data == f"tool:{t['id']}"), None)
+        if tool and chat_id and message_id:
+            dl = tool_downloads(tool)
+            try:
+                edit(chat_id, message_id, tool_text(tool, dl), tool_keyboard(tool, dl))
+            except Exception as exc:  # noqa: BLE001 - vd tin nhan khong doi, van tra loi callback
+                log(f"Cảnh báo: không sửa được tin nhắn tool {tool['id']}: {exc}")
     try:
         tg_api("answerCallbackQuery", {"callback_query_id": query["id"]})
     except Exception as exc:  # noqa: BLE001
