@@ -29,16 +29,5 @@ TOOLS = [
         "guide_url": "https://github.com/thienhash-coder/TMP-Studio-Colab/blob/main/HUONG%20DAN.txt",
         "fallback": FALLBACK_COLAB_060,
     },
-{
-    "id": "ten-viet-tat-cua-tool",
-    "name": "Tên Tool",
-    "tagline": "Mô tả một dòng",
-    "description": "Mô tả ngắn hiện trong thẻ tool.",
-    "repo": "thienhash-coder/Ten-Repo",
-    "guide_url": "https://github.com/thienhash-coder/Ten-Repo/blob/main/HUONG%20DAN.txt",
-    "fallback": {
-        "tag": "v1.0.0",
-        "exe_url": "https://github.com/thienhash-coder/Ten-Repo/releases/download/v1.0.0/Ten-Tool-Setup-1.0.0.exe",
-    },
-},
+
 ]
