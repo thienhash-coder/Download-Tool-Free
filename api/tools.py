@@ -8,13 +8,12 @@ Moi tool can:
   repo        repo GitHub (owner/repo) de bot lay release moi nhat
   guide_url   link huong dan
   fallback    link cung cua ban dang dung, phong khi GitHub API loi:
-              tag, exe_url, zip_url
+              tag, exe_url
 """
 
 FALLBACK_COLAB_060 = {
     "tag": "v0.6.0",
     "exe_url": "https://github.com/thienhash-coder/TMP-Studio-Colab/releases/download/v0.6.0/TMP-Studio-Colab-Setup-0.6.0.exe",
-    "zip_url": "https://github.com/thienhash-coder/TMP-Studio-Colab/releases/download/v0.6.0/TMP-Studio-Colab-0.6.0.zip",
 }
 
 TOOLS = [

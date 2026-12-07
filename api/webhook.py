@@ -5,8 +5,8 @@
 # Link tai lay dong tu GitHub API public (releases/latest) nen moi lan
 # ra ban moi bot tu tro dung ban moi nhat; neu GitHub khong tra duoc thi
 # dung link cung du phong trong api/tools.py.
-# Vi sao dung link thay vi gui file: file .zip ban 0.6.0 nang 108 MB,
-# vuot gioi han 50 MB cua Telegram Bot API khi bot gui file.
+# Vi sao dung link thay vi gui file: link luon tro dung ban moi nhat
+# cua release, khong phai up lai file moi lan ra ban moi.
 #
 # Bien moi truong can dat tren Vercel (Settings -> Environment Variables):
 #   TELEGRAM_BOT_TOKEN  token cua bot tai tool (lay tu @BotFather)
@@ -71,24 +71,21 @@ def _find_asset_url(assets: list, suffix: str) -> str | None:
 
 
 def tool_downloads(tool: dict) -> dict:
-    """Tra ve {"version", "exe_url", "zip_url"} — uu tien GitHub API, loi thi fallback."""
+    """Tra ve {"version", "exe_url"} — uu tien GitHub API, loi thi fallback."""
     fallback = tool["fallback"]
     release = _github_latest(tool["repo"])
     if release:
         assets = release.get("assets") or []
         exe_url = _find_asset_url(assets, ".exe")
-        zip_url = _find_asset_url(assets, ".zip")
-        if exe_url and zip_url:
+        if exe_url:
             return {
                 "version": release.get("tag_name") or fallback["tag"],
                 "exe_url": exe_url,
-                "zip_url": zip_url,
             }
-        log(f"Cảnh báo: release {tool['repo']} thiếu asset .exe/.zip, dùng link dự phòng.")
+        log(f"Cảnh báo: release {tool['repo']} thiếu asset .exe, dùng link dự phòng.")
     return {
         "version": fallback["tag"],
         "exe_url": fallback["exe_url"],
-        "zip_url": fallback["zip_url"],
     }
 
 
@@ -137,7 +134,6 @@ HELP_TEXT = (
 def tool_keyboard(tool: dict, dl: dict) -> dict:
     return {"inline_keyboard": [
         [{"text": "⬇️ Bản cài đặt (.exe)", "url": dl["exe_url"]}],
-        [{"text": "⬇️ Bản .zip", "url": dl["zip_url"]}],
         [{"text": "📖 Hướng dẫn", "url": tool["guide_url"]}],
         [{"text": "⬅️ Danh sách tool", "callback_data": "list"}],
     ]}
@@ -168,7 +164,7 @@ def tool_list_keyboard() -> dict:
 
 def send_tool_list(chat_id: int) -> None:
     # Luon hien danh sach truoc, ke ca khi moi chi co 1 tool — bam vao
-    # tool moi thay the chi tiet (nut Bam cai dat / Ban .zip / Huong dan).
+    # tool moi thay the chi tiet (nut Ban cai dat / Huong dan).
     send(chat_id, LIST_TEXT, tool_list_keyboard())
 
 

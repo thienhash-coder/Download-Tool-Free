@@ -5,14 +5,14 @@ Bot này chỉ để tải các tool miễn phí của Thiên. Bot không cấp 
 
 ## Bot làm gì
 
-- `/start`: liệt kê tool, mỗi tool có mô tả, phiên bản mới nhất, 2 nút tải
-  (bản cài đặt `.exe` và bản `.zip`) và nút Hướng dẫn.
+- `/start`: liệt kê tool, mỗi tool có mô tả, phiên bản mới nhất, nút tải
+  bản cài đặt `.exe` và nút Hướng dẫn.
 - `/help`: giải thích bot chỉ để tải tool.
 - Link tải lấy động từ GitHub API public (`releases/latest`) nên mỗi lần
   ra bản mới bot tự trỏ đúng bản mới nhất; nếu GitHub không trả được thì
   dùng link cứng dự phòng trong `api/tools.py`.
-- Vì sao dùng link thay vì gửi file: file `.zip` bản 0.6.0 nặng 108 MB,
-  vượt giới hạn 50 MB của Telegram Bot API khi bot gửi file.
+- Chỉ giữ file `.exe` (bản cài đặt), không hiện bản `.zip`, để người dùng
+  khỏi phân vân.
 
 ## Cấu trúc
 
